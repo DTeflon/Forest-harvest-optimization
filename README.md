@@ -50,7 +50,7 @@ $$J = \max_{\tau,m_{t}} \mathbb{E} \left[ e^{-\rho \tau} \Phi(X_{\tau}) - \int_{
 
 ### 3.2 Formalization of Expected Shortfall (ES)
 To ensure the optimization remains convex and the risk penalty is coherent, we utilize the Rockafellar-Uryasev formulation for the Expected Shortfall of the loss variable $L$:
-$$ES_{\alpha}(L) = \min_{v \in \mathbb{R}} \left\{ v + \frac{1}{1-\alpha} \mathbb{E} [ (L - v)^{+} ] \right\}$$
+$$ES_{\alpha}(L) = \min_{v \in \mathbb{R}} \left\lbrace v + \frac{1}{1-\alpha} \mathbb{E} [ (L - v)^{+} ] \right\rbrace$$
 Unlike VaR, $ES_{\alpha}$ preserves the convexity of the objective function, ensuring a computable global minimum for the continuous control $m_{t}$.
 
 ---
@@ -73,7 +73,7 @@ We simulate the state variables forward over discrete time steps using an Euler-
 We establish three foundational theorems covering the domain invariants, the coupled biological dynamics, and the uniqueness of the continuation value.
 
 ### 6.1 Theorem 1: Existence and Uniqueness of the Coupled Eco-Epidemiological System
-**Theorem 1:** *Let the state vector be $Z_{t} = (D_{t}, V_{H,t}, V_{D,t})$. Define the compact domain $\Omega_{Z} = \{ (D, V_H, V_D) \in \mathbb{R}^{3} : 0 \le D \le 1, \text{ and } 0 \le V_H + V_D \le K \}$. If $Z_{0} \in \Omega_{Z}$, then $Z_{t} \in \Omega_{Z}$ almost surely for all $t \ge 0$, guaranteeing the existence of a unique strong solution.*
+**Theorem 1:** *Let the state vector be $Z_{t} = (D_{t}, V_{H,t}, V_{D,t})$. Define the compact domain $\Omega_{Z} = \lbrace (D, V_H, V_D) \in \mathbb{R}^{3} : 0 \le D \le 1, \text{ and } 0 \le V_H + V_D \le K \rbrace$. If $Z_{0} \in \Omega_{Z}$, then $Z_{t} \in \Omega_{Z}$ almost surely for all $t \ge 0$, guaranteeing the existence of a unique strong solution.*
 
 **Proof:**
 We evaluate the boundaries of $\Omega_{Z}$:
