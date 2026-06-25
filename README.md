@@ -15,26 +15,29 @@ This paper introduces a unified framework that condenses spatial disease mechani
 ---
 
 ## 2. The System of State Variables
-Let $(\Omega, \mathcal{F}, \mathbb{P})$ be a complete probability space equipped with a filtration $\mathcal{F}_{t}$ satisfying the usual conditions. The state of the forest is defined by the Markovian vector $X_{t} = (S_{t}, D_{t}, V_{H,t}, V_{D,t})$.
+Let $(\Omega, \mathcal{F}, \mathbb{P})$ be a complete probability space equipped with a filtration $\mathcal{F}(t)$ satisfying the usual conditions. The state of the forest is defined by the Markovian vector:
+$$X(t) = (S(t), D(t), V_H(t), V_D(t))$$
 
 ### 2.1 Financial Market Dynamics
-The timber price $S_{t}$ follows Geometric Brownian Motion:
-$$dS_{t} = \mu S_{t} dt + \sigma_{S} S_{t} dW_{S}(t)$$
-Where $W_{S}(t)$ is a standard $\mathcal{F}_{t}$-adapted Wiener process, $\mu$ is the expected market drift, and $\sigma_{S}$ is the market volatility.
+The timber price $S(t)$ follows Geometric Brownian Motion:
+$$dS(t) = \mu S(t) dt + \sigma_{S} S(t) dW_{S}(t)$$
+Where $W_{S}(t)$ is a standard $\mathcal{F}(t)$-adapted Wiener process, $\mu$ is the expected market drift, and $\sigma_{S}$ is the market volatility.
 
 ### 2.2 Epidemiological Dynamics (Jump-Diffusion SI Model)
 The baseline setting defines the forest as a uniform distribution inside an $l^{2}$ space. Disease spreads from an infected host to nearby trees within a critical boundary radius $R$. The structural probability of infection scales as a decaying function over the spatial distance $r$:
 $$\frac{dP}{dr} = -\lambda P \implies P(r) = P_{0} e^{-\lambda r}$$
-Where $r$ is determined by the discrete Euclidean distance measure between tree coordinates $r = \sqrt{(x_{i}-x_{j})^{2} + (y_{i}-y_{j})^{2}}$. The stochastic progression depends on a randomized decision rule against the probability function, updating the matrix state iteratively via $A_{i} = f(A_{i-1})$.
+Where $r$ is determined by the discrete Euclidean distance measure between tree coordinates:
+$$r = \sqrt{(x_{i}-x_{j})^{2} + (y_{i}-y_{j})^{2}}$$
+The stochastic progression depends on a randomized decision rule against the probability function, updating the matrix state iteratively via $A_{i} = f(A_{i-1})$.
 
-To capture both continuous pathogen transmission and sudden catastrophic outbreaks, the proportion of diseased trees, $D_{t}$, is translated into an SI compartmental SDE with a compound Poisson jump process:
-$$dD_{t} = \beta(m_{t}) D_{t} (1 - D_{t}) dt + \xi(m_{t}) (1 - D_{t^{-}}) dN_{t}$$
-Where $\beta(m_{t})$ is the continuous transmission rate, $N_{t}$ is a Poisson process with intensity $\lambda(m_{t})$, and $\xi(m_{t}) \sim F_{\xi}$ is a random variable on $(0, 1)$ defining outbreak severity. 
+To capture both continuous pathogen transmission and sudden catastrophic outbreaks, the proportion of diseased trees, $D(t)$, is translated into an SI compartmental SDE with a compound Poisson jump process:
+$$dD(t) = \beta(m) D(t) (1 - D(t)) dt + \xi(m) (1 - D(t^{-})) dN(t)$$
+Where $\beta(m)$ is the continuous transmission rate, $N(t)$ is a Poisson process with intensity $\lambda(m)$, and $\xi(m) \sim F_{\xi}$ is a random variable on $(0, 1)$ defining outbreak severity. 
 
 ### 2.3 Biological Dynamics (Stochastic Logistic Growth)
-Healthy volume $V_{H,t}$ and diseased volume $V_{D,t}$ compete for a carrying capacity $K$. Let $V_{tot,t} = V_{H,t} + V_{D,t}$. The growth is perturbed by environmental noise $W_{V}(t)$:
-$$dV_{H,t} = g V_{H,t} \left( 1 - \frac{V_{tot,t}}{K} \right) dt + \sigma_{V} V_{H,t} dW_{V}(t) - V_{H,t^{-}} dD_{t}$$
-$$dV_{D,t} = \gamma g V_{D,t} \left( 1 - \frac{V_{tot,t}}{K} \right) dt + \sigma_{V} V_{D,t} dW_{V}(t) + V_{H,t^{-}} dD_{t}$$
+Healthy volume $V_H(t)$ and diseased volume $V_D(t)$ compete for a carrying capacity $K$. Let the total volume be $V_{tot}(t) = V_H(t) + V_D(t)$. The growth is perturbed by environmental noise $W_{V}(t)$:
+$$dV_H(t) = g V_H(t) \left( 1 - \frac{V_{tot}(t)}{K} \right) dt + \sigma_{V} V_H(t) dW_{V}(t) - V_H(t^{-}) dD(t)$$
+$$dV_D(t) = \gamma g V_D(t) \left( 1 - \frac{V_{tot}(t)}{K} \right) dt + \sigma_{V} V_D(t) dW_{V}(t) + V_H(t^{-}) dD(t)$$
 Where $g$ is the baseline growth rate and $\gamma \in (0,1)$ penalizes diseased growth.
 
 ---
@@ -43,15 +46,17 @@ Where $g$ is the baseline growth rate and $\gamma \in (0,1)$ penalizes diseased 
 The fundamental challenge in modern forest management is operating under conflicting mandates: maximizing financial returns while minimizing ecological ruin. 
 
 ### 3.1 Scalarization of Conflicting Goals
-The value of the baseline forest portfolio is given by the aggregate sum of its assets $\sum_{k=0}^{N-1} P_{k}(t)$. Asset pricing relies on an exogenous quality function $F_{q}(t)$ sensitive to biological infestations. Let $\tau \in \mathcal{T}$ be a stopping time taking values in $[0, T]$. The immediate harvest payoff is $\Phi(X_{\tau}) = S_{\tau}[V_{H,\tau} + q V_{D,\tau}] - C$, where $q$ discounts diseased wood and $C$ represents fixed harvest costs. 
+The value of the baseline forest portfolio is given by the aggregate sum of its assets:
+$$\sum_{k=0}^{N-1} P_{k}(t)$$
+Asset pricing relies on an exogenous quality function $F_{q}(t)$ sensitive to biological infestations. Let $\tau \in \mathcal{T}$ be a stopping time taking values in $[0, T]$. The immediate harvest payoff is $\Phi(X(\tau)) = S(\tau)[V_H(\tau) + q V_D(\tau)] - C$, where $q$ discounts diseased wood and $C$ represents fixed harvest costs. 
 
-We utilize the Method of Scalarization. By introducing a risk-aversion Lagrangian multiplier $\lambda_{risk} > 0$, we project the Pareto-optimal frontier onto a single objective function $J$ targeting continuous management $m_{t}$ and discrete stopping time $\tau$:
-$$J = \max_{\tau,m_{t}} \mathbb{E} \left[ e^{-\rho \tau} \Phi(X_{\tau}) - \int_{0}^{\tau} e^{-\rho t} c m_{t} dt \right] - \lambda_{risk} ES_{\alpha}(L)$$
+We utilize the Method of Scalarization. By introducing a risk-aversion Lagrangian multiplier $\lambda_{risk} > 0$, we project the Pareto-optimal frontier onto a single objective function $J$ targeting continuous management $m(t)$ and discrete stopping time $\tau$:
+$$J = \max_{\tau,m} \mathbb{E} \left[ e^{-\rho \tau} \Phi(X(\tau)) - \int_{0}^{\tau} e^{-\rho t} c m(t) dt \right] - \lambda_{risk} ES_{\alpha}(L)$$
 
 ### 3.2 Formalization of Expected Shortfall (ES)
 To ensure the optimization remains convex and the risk penalty is coherent, we utilize the Rockafellar-Uryasev formulation for the Expected Shortfall of the loss variable $L$:
 $$ES_{\alpha}(L) = \min_{v \in \mathbb{R}} \left\lbrace v + \frac{1}{1-\alpha} \mathbb{E} [ (L - v)^{+} ] \right\rbrace$$
-Unlike VaR, $ES_{\alpha}$ preserves the convexity of the objective function, ensuring a computable global minimum for the continuous control $m_{t}$.
+Unlike VaR, $ES_{\alpha}$ preserves the convexity of the objective function, ensuring a computable global minimum for the continuous control $m(t)$.
 
 ---
 
@@ -60,7 +65,7 @@ To justify a simulation-based approach, we formulate the continuous-time Hamilto
 
 $$\mathcal{L}U = \frac{\partial U}{\partial t} + \sum_{i} \mu_{i}(X) \frac{\partial U}{\partial x_{i}} + \frac{1}{2} \sum_{i,j} (\Sigma \Sigma^{T})_{i,j} \frac{\partial^{2}U}{\partial x_{i} \partial x_{j}} + \lambda(m) \mathbb{E}_{\xi} [ U(X + \Delta X) - U(X) ]$$
 
-Applying this to our 4-dimensional state space $X = (S, D, V_{H}, V_{D})$ generates a non-linear, degenerate parabolic integro-differential equation. The non-local integral term $\mathbb{E}_{\xi}[\dots]$ resulting from the Poisson jump destroys the sparsity of standard finite difference grids, rendering analytical or PDE-based numerical solutions intractable.
+Applying this to our 4-dimensional state space $X = (S, D, V_H, V_D)$ generates a non-linear, degenerate parabolic integro-differential equation. The non-local integral term $\mathbb{E}_{\xi}[\dots]$ resulting from the Poisson jump destroys the sparsity of standard finite difference grids, rendering analytical or PDE-based numerical solutions intractable.
 
 ---
 
@@ -73,36 +78,36 @@ We simulate the state variables forward over discrete time steps using an Euler-
 We establish three foundational theorems covering the domain invariants, the coupled biological dynamics, and the uniqueness of the continuation value.
 
 ### 6.1 Theorem 1: Existence and Uniqueness of the Coupled Eco-Epidemiological System
-**Theorem 1:** *Let the state vector be $Z_{t} = (D_{t}, V_{H,t}, V_{D,t})$. Define the compact domain $\Omega_{Z} = \lbrace (D, V_H, V_D) \in \mathbb{R}^{3} : 0 \le D \le 1, \text{ and } 0 \le V_H + V_D \le K \rbrace$. If $Z_{0} \in \Omega_{Z}$, then $Z_{t} \in \Omega_{Z}$ almost surely for all $t \ge 0$, guaranteeing the existence of a unique strong solution.*
+**Theorem 1:** *Let the state vector be $Z(t) = (D(t), V_H(t), V_D(t))$. Define the compact domain $\Omega_{Z} = \lbrace (D, V_H, V_D) \in \mathbb{R}^{3} : 0 \le D \le 1, \text{ and } 0 \le V_H + V_D \le K \rbrace$. If $Z(0) \in \Omega_{Z}$, then $Z(t) \in \Omega_{Z}$ almost surely for all $t \ge 0$, guaranteeing the existence of a unique strong solution.*
 
 **Proof:**
 We evaluate the boundaries of $\Omega_{Z}$:
-* **Epidemiological Bounds ($0 \le D_{t} \le 1$):** As $D_{t} \to 0$, the continuous drift $\beta D_{t}(1-D_{t}) \to 0$ and the jump term $\xi(1-D_{t^{-}}) \ge 0$; $D_{t}$ cannot become negative. As $D_{t} \to 1$, the continuous drift $\to 0$ and any Poisson shock is multiplied by $(1-D_{t^{-}}) = 0$. Thus, $D_{t}$ cannot exceed 1.
-* **Biological Bounds ($0 \le V_{tot,t} \le K$):** Summing the respective SDEs yields:
-    $$dV_{tot,t} = g \left( V_{H,t} + \gamma V_{D,t} \right) \left( 1 - \frac{V_{tot,t}}{K} \right) dt + \sigma_{V} V_{tot,t} dW_{V}(t)$$
-    If $V_{tot,t} \to 0$, both drift and diffusion collapse to 0. As $V_{tot,t} \to K$, the logistic penalty term $\left(1-\frac{V_{tot,t}}{K}\right) \to 0$. By the Feller test for explosions, the mean-reverting nature of the logistic drift at boundary $K$ strictly overcomes the local diffusion, preventing biomass from exceeding the carrying capacity.
+* **Epidemiological Bounds ($0 \le D(t) \le 1$):** As $D(t) \to 0$, the continuous drift $\beta D(t)(1-D(t)) \to 0$ and the jump term $\xi(1-D(t^{-})) \ge 0$; $D(t)$ cannot become negative. As $D(t) \to 1$, the continuous drift $\to 0$ and any Poisson shock is multiplied by $(1-D(t^{-})) = 0$. Thus, $D(t)$ cannot exceed 1.
+* **Biological Bounds ($0 \le V_{tot}(t) \le K$):** Summing the respective SDEs yields:
+    $$dV_{tot}(t) = g \left( V_H(t) + \gamma V_D(t) \right) \left( 1 - \frac{V_{tot}(t)}{K} \right) dt + \sigma_{V} V_{tot}(t) dW_{V}(t)$$
+    If $V_{tot}(t) \to 0$, both drift and diffusion collapse to 0. As $V_{tot}(t) \to K$, the logistic penalty term $\left(1-\frac{V_{tot}(t)}{K}\right) \to 0$. By the Feller test for explosions, the mean-reverting nature of the logistic drift at boundary $K$ strictly overcomes the local diffusion, preventing biomass from exceeding the carrying capacity.
 
 Because the system is eternally trapped within the compact space $\Omega_{Z}$, the coefficients satisfy the local Lipschitz continuity and linear growth conditions required by Itô's Theorem for Semimartingales. $\blacksquare$
 
 ### 6.2 Theorem 2: Strict Convexity of the Disease Management Cost Function
-**Theorem 2:** *The Hamiltonian control objective $H(m)$ for the disease management effort $m_{t}$ is strictly convex with respect to $m$, guaranteeing a unique, globally optimal management strategy.*
+**Theorem 2:** *The Hamiltonian control objective $H(m)$ for the disease management effort $m(t)$ is strictly convex with respect to $m$, guaranteeing a unique, globally optimal management strategy.*
 
 **Proof:**
-Let $\Psi(X_{t})$ denote the Total Risk Penalty. The objective to minimize with respect to $m$ is:
-$$H(m) = c m + \Psi(X_{t}) \lambda_{0} e^{-\kappa m}$$
+Let $\Psi(X)$ denote the Total Risk Penalty. The objective to minimize with respect to $m$ is:
+$$H(m) = c m + \Psi(X) \lambda_{0} e^{-\kappa m}$$
 The first and second partial derivatives are:
-$$\frac{\partial H}{\partial m} = c - \kappa \lambda_{0} \Psi(X_{t}) e^{-\kappa m}$$
-$$\frac{\partial^{2} H}{\partial m^{2}} = \kappa^{2} \lambda_{0} \Psi(X_{t}) e^{-\kappa m}$$
-Because $\kappa^{2} > 0$, $\lambda_{0} > 0$, $\Psi(X_{t}) > 0$, and $e^{-\kappa m} > 0$ for all $m \in \mathbb{R}$, it follows that $\frac{\partial^{2} H}{\partial m^{2}} > 0$ everywhere on the domain. The function $H(m)$ is strictly convex. Setting $\frac{\partial H}{\partial m} = 0$ yields exactly one unique global minimum $m^{*}$:
-$$m^{*} = \frac{1}{\kappa} \ln \left( \frac{\kappa \lambda_{0} \Psi(X_{t})}{c} \right)$$
+$$\frac{\partial H}{\partial m} = c - \kappa \lambda_{0} \Psi(X) e^{-\kappa m}$$
+$$\frac{\partial^{2} H}{\partial m^{2}} = \kappa^{2} \lambda_{0} \Psi(X) e^{-\kappa m}$$
+Because $\kappa^{2} > 0$, $\lambda_{0} > 0$, $\Psi(X) > 0$, and $e^{-\kappa m} > 0$ for all $m \in \mathbb{R}$, it follows that $\frac{\partial^{2} H}{\partial m^{2}} > 0$ everywhere on the domain. The function $H(m)$ is strictly convex. Setting $\frac{\partial H}{\partial m} = 0$ yields exactly one unique global minimum $m^{*}$:
+$$m^{*} = \frac{1}{\kappa} \ln \left( \frac{\kappa \lambda_{0} \Psi(X)}{c} \right)$$
 This analytical solution guarantees the control policy is mathematically absolute. $\blacksquare$
 
 ### 6.3 Theorem 3: Uniqueness of the Continuation Value via $L^{2}$ Projection
 **Theorem 3:** *The cross-sectional regression in the LSMC algorithm yields a mathematically unique approximation of the conditional expectation at every time step.*
 
 **Proof:**
-Let the discounted future payoff be $Y \in L^{2}(\Omega, \mathcal{F}, \mathbb{P})$. The continuation value is $V(X_{t}) = \mathbb{E}[Y \mid \mathcal{F}_{t}]$. We approximate $V(X_{t})$ using an orthogonal projection onto a finite-dimensional subspace $\mathcal{H}_{K} \subset L^{2}$ spanned by Laguerre polynomials, as the state variables are strictly non-negative:
-$$\min_{a \in \mathbb{R}^{K}} \mathbb{E} \left[ \left( Y - \sum_{k=1}^{K} a_{k} \phi_{k}(X_{t}) \right)^{2} \right]$$
+Let the discounted future payoff be $Y \in L^{2}(\Omega, \mathcal{F}, \mathbb{P})$. The continuation value is $V(X(t)) = \mathbb{E}[Y \mid \mathcal{F}(t)]$. We approximate $V(X(t))$ using an orthogonal projection onto a finite-dimensional subspace $\mathcal{H}_{K} \subset L^{2}$ spanned by Laguerre polynomials, as the state variables are strictly non-negative:
+$$\min_{a \in \mathbb{R}^{K}} \mathbb{E} \left[ \left( Y - \sum_{k=1}^{K} a_{k} \phi_{k}(X(t)) \right)^{2} \right]$$
 By the Hilbert Space Projection Theorem, because $\mathcal{H}_{K}$ is a closed subspace of a Hilbert space, there exists a unique element minimizing this distance. Algebraically, $(A^{T}A)\hat{a} = A^{T}Y$. Because the Laguerre basis functions are linearly independent, the Gram matrix $(A^{T}A)$ is strictly positive definite and invertible. Therefore, $\hat{a}$ is completely unique. $\blacksquare$
 
 ---
